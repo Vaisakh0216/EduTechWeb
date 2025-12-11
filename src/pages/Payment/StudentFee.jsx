@@ -14,6 +14,7 @@ import { getAdmissionTransaction } from "../../services/getFeeTransactionByAdmis
 import { format } from "date-fns";
 import { createTransaction } from "../../services/createTransaction";
 import GppMaybeIcon from "@mui/icons-material/GppMaybe";
+import MovingIcon from "@mui/icons-material/Moving";
 
 function StudentFee() {
   const TransactionHead = ["Transaction Id", "Description", "Amount", "Date"];
@@ -84,6 +85,7 @@ function StudentFee() {
 
     fetchData();
   }, []);
+
   const saveTransation = () => {
     const payload = {
       type: "credit",
@@ -101,16 +103,45 @@ function StudentFee() {
         setFeeCollected(res);
         setStudentFee(
           res?.reduce((sum, val) => {
-            return val?.type == "credit" ? sum + Number(val?.amount) : sum;
+            return val?.type === "credit" ? sum + Number(val?.amount) : sum;
           }, 0)
         );
         setTransactions(
           res
-            ?.filter((item) => item?.type == "credit")
+            ?.filter((item) => item?.type === "credit")
             .map((item) => ({
-              ref: item?.description,
-              description: item?.mode_of_payment,
-              amount: item?.amount,
+              ref: (
+                <span style={{ textTransform: "uppercase" }}>
+                  {item?.description}
+                </span>
+              ),
+              description: (
+                <span
+                  style={{
+                    backgroundColor: "Orange",
+                    padding: "5px",
+                    borderRadius: "8px 0px",
+                    color: "white",
+                    fontWeight: "600",
+                    fontSize: "12px",
+                  }}
+                >
+                  {item?.mode_of_payment}
+                </span>
+              ),
+              amount: (
+                <div
+                  style={{
+                    backgroundColor: "#E1F5E6",
+                    padding: "5px 0px",
+                    color: "#0E8D57",
+                    borderRadius: "8px",
+                    fontWeight: "600",
+                  }}
+                >
+                  {item?.amount}
+                </div>
+              ),
               paymentDate: item?.transaction_date,
             }))
         );
@@ -127,33 +158,58 @@ function StudentFee() {
       reference_id: selectedAdmissionNumber,
       amount: collegeTransactionDetail?.amount,
       mode_of_payment: collegeTransactionDetail?.mode_of_payment,
-      category_id: 6,
+      category_id: 5,
       branch_id: selectedAdmissionDetail?.branch_id,
     };
     createTransaction(payload).then((res) => {
-      getAdmissionTransaction(selectedAdmissionNumber, 6).then((res) => {
+      getAdmissionTransaction(selectedAdmissionNumber, 5).then((res) => {
         setFeeCollected(res);
         setCollegeFee(
           res?.reduce((sum, val) => {
-            return val?.type == "debit" ? sum + Number(val?.amount) : sum;
+            return val?.type === "debit" ? sum + Number(val?.amount) : sum;
           }, 0)
         );
         setCollegeTransactionRow(
           res
-            ?.filter((item) => item?.type == "debit")
+            ?.filter((item) => item?.type === "debit")
             .map((item) => ({
               ref: item?.description,
-              description: item?.mode_of_payment,
-              amount: item?.amount,
+              description: (
+                <span
+                  style={{
+                    backgroundColor: "Orange",
+                    padding: "5px",
+                    borderRadius: "8px 0px",
+                    color: "white",
+                    fontWeight: "600",
+                    fontSize: "12px",
+                  }}
+                >
+                  {item?.mode_of_payment}
+                </span>
+              ),
+              amount: (
+                <div
+                  style={{
+                    backgroundColor: "#FFE5DF",
+                    padding: "5px 0px",
+                    color: "#B71C19",
+                    borderRadius: "8px",
+                    fontWeight: "600",
+                  }}
+                >
+                  {item?.amount}
+                </div>
+              ),
               paymentDate: item?.transaction_date,
             }))
         );
       });
     });
   };
+
   const calculateTotalFee = () => {
     return (
-      // (Number(selectedAdmissionDetail?.course_fee?.admission_fee) || 0) +
       (Number(selectedAdmissionDetail?.course_fee?.hostel_term_1) || 0) +
       (Number(selectedAdmissionDetail?.course_fee?.hostel_term_2) || 0) +
       (Number(selectedAdmissionDetail?.course_fee?.hostel_term_3) || 0) +
@@ -172,7 +228,7 @@ function StudentFee() {
 
   const calculateCollectedTotalFee = () => {
     return collegeTransactionRow?.reduce(
-      (sum, val) => sum + Number(val?.amount),
+      (sum, val) => sum + Number(val?.amount?.props?.children),
       0
     );
   };
@@ -180,40 +236,94 @@ function StudentFee() {
   const getDetail = (val) => {
     setOpen(true);
     setSelectedAdmissionDetail(
-      admissionDetail?.data?.filter((res) => res?.id == val?.aNumber)[0]
+      admissionDetail?.data?.filter((res) => res?.id === val?.aNumber)[0]
     );
     setSelectedAdmissionNumber(val?.aNumber);
     getAdmissionTransaction(val?.aNumber, 1).then((res) => {
       setStudentFee(
         res?.reduce((sum, val) => {
-          return val?.type == "credit" ? sum + Number(val?.amount) : sum;
+          return val?.type === "credit" ? sum + Number(val?.amount) : sum;
         }, 0)
       );
 
       setTransactions(
         res
-          ?.filter((item) => item?.type == "credit")
+          ?.filter((item) => item?.type === "credit")
           .map((item) => ({
-            ref: item?.description,
-            description: item?.mode_of_payment,
-            amount: item?.amount,
+            ref: (
+              <span style={{ textTransform: "uppercase" }}>
+                {item?.description}
+              </span>
+            ),
+            description: (
+              <span
+                style={{
+                  backgroundColor: "Orange",
+                  padding: "5px",
+                  borderRadius: "8px 0px",
+                  color: "white",
+                  fontWeight: "600",
+                  fontSize: "12px",
+                }}
+              >
+                {item?.mode_of_payment}
+              </span>
+            ),
+            amount: (
+              <div
+                style={{
+                  backgroundColor: "#E1F5E6",
+                  padding: "5px 0px",
+                  color: "#0E8D57",
+                  borderRadius: "8px",
+                  fontWeight: "600",
+                }}
+              >
+                {item?.amount}
+              </div>
+            ),
             paymentDate: item?.transaction_date,
           }))
       );
     });
-    getAdmissionTransaction(val?.aNumber, 6).then((res) => {
+    getAdmissionTransaction(val?.aNumber, 5).then((res) => {
       setCollegeFee(
         res?.reduce((sum, val) => {
-          return val?.type == "debit" ? sum + Number(val?.amount) : sum;
+          return val?.type === "debit" ? sum + Number(val?.amount) : sum;
         }, 0)
       );
       setCollegeTransactionRow(
         res
-          ?.filter((item) => item?.type == "debit")
+          ?.filter((item) => item?.type === "debit")
           .map((item) => ({
             ref: item?.description,
-            description: item?.mode_of_payment,
-            amount: item?.amount,
+            description: (
+              <span
+                style={{
+                  backgroundColor: "Orange",
+                  padding: "5px",
+                  borderRadius: "8px 0px",
+                  color: "white",
+                  fontWeight: "600",
+                  fontSize: "12px",
+                }}
+              >
+                {item?.mode_of_payment}
+              </span>
+            ),
+            amount: (
+              <div
+                style={{
+                  backgroundColor: "#FFE5DF",
+                  padding: "5px 0px",
+                  color: "#B71C19",
+                  borderRadius: "8px",
+                  fontWeight: "600",
+                }}
+              >
+                {item?.amount}
+              </div>
+            ),
             paymentDate: item?.transaction_date,
           }))
       );
@@ -236,29 +346,75 @@ function StudentFee() {
     }));
   };
 
-  // useEffect(() => {
-  //   if (transactionRow.length) {
-  //     setStudentFee(
-  //       parseFloat(transactionRow[transactionRow.length - 1]?.amount || 0) +
-  //         parseFloat(studentFee || 0)
-  //     );
-  //   }
-  // }, [transactionRow]);
+  // ---------- NEW HELPER LOGICS ----------
 
-  // useEffect(() => {
-  //   if (collegeTransactionRow.length) {
-  //     setCollegeFee(
-  //       parseFloat(
-  //         collegeTransactionRow[collegeTransactionRow.length - 1]?.amount || 0
-  //       ) + parseFloat(collegeFee || 0)
-  //     );
-  //   }
-  // }, [collegeTransactionRow]);
+  const getAmountToReceiveText = () => {
+    if (!selectedAdmissionDetail) return "-";
 
-  console.log("admission details", selectedAdmissionDetail);
+    const serviceCharge =
+      Number(selectedAdmissionDetail?.course_fee?.service_charge) || 0;
+    const receivedFromStudent = Number(studentFee) || 0;
+    const paidToCollege = Number(collegeFee) || 0;
+
+    // Excess collected (after consultancy keeps its service charge)
+    const excessBalanceForCollege =
+      receivedFromStudent - serviceCharge - paidToCollege;
+
+    // Case 1: Still not collected full service charge from student
+    if (receivedFromStudent < serviceCharge) {
+      const pending = serviceCharge - receivedFromStudent;
+      return pending; // you can change to `${receivedFromStudent} / ${serviceCharge}` if you prefer
+    }
+
+    // Case 2: Service charge fully collected, but there is excess still to be sent to college
+    if (excessBalanceForCollege > 0) {
+      return `To pay college: ${excessBalanceForCollege}`;
+    }
+
+    // Case 3: Service charge collected and no pending excess to pass on
+    return "Paid";
+  };
+
+  const getCollegePaymentText = () => {
+    if (!selectedAdmissionDetail) return "-";
+
+    const serviceCharge =
+      Number(selectedAdmissionDetail?.course_fee?.service_charge) || 0;
+    const totalCourseFee = calculateTotalFee();
+    const totalPayableToCollege = totalCourseFee - serviceCharge;
+    const paidToCollege = calculateCollectedTotalFee();
+
+    if (totalPayableToCollege <= 0) return "-";
+
+    if (paidToCollege === totalPayableToCollege) {
+      return "Paid";
+    }
+
+    if (paidToCollege < totalPayableToCollege) {
+      return `${paidToCollege} / ${totalPayableToCollege}`;
+    }
+
+    // Overpaid scenario
+    const excess = paidToCollege - totalPayableToCollege;
+    return `Excess paid: ${excess}`;
+  };
+
+  // --------------------------------------
 
   return (
     <div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          width: "100%",
+          alignItems: "center",
+        }}
+      >
+        <div>
+          <h2 style={{ fontWeight: "600" }}> Fee Tracking</h2>
+        </div>
+      </div>
       <BasicTable
         columns={columns}
         rows={admission}
@@ -284,74 +440,7 @@ function StudentFee() {
                 <ClearIcon onClick={() => setOpen(false)} />
               </div>
               <div style={{ padding: "15px" }}>
-                <div
-                  style={{
-                    border: "1px solid gray",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignContent: "center",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontWeight: "600",
-                        fontSize: "14px",
-                        width: "30%",
-                        backgroundColor: "lightgray",
-                        padding: 5,
-                      }}
-                    >
-                      Admission Number:
-                    </span>
-                    <span
-                      style={{
-                        fontWeight: "normal",
-                        fontSize: "14px",
-                        marginLeft: "10px",
-                        width: "70%",
-                        padding: 5,
-                      }}
-                    >
-                      {selectedAdmissionDetail?.id}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignContent: "center",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontWeight: "600",
-                        fontSize: "14px",
-                        width: "30%",
-                        backgroundColor: "lightgray",
-                        padding: 5,
-                      }}
-                    >
-                      Student Name:
-                    </span>
-                    <span
-                      style={{
-                        fontWeight: "normal",
-                        fontSize: "14px",
-                        marginLeft: "10px",
-                        width: "70%",
-                        padding: 5,
-                      }}
-                    >
-                      {selectedAdmissionDetail?.student?.first_name.concat(
-                        " ",
-                        selectedAdmissionDetail?.student?.last_name
-                      )}
-                    </span>
-                  </div>
-                </div>
-                <div style={{ marginTop: "50px" }}>
+                <div style={{ marginTop: "20px" }}>
                   <div
                     style={{
                       display: "flex",
@@ -361,187 +450,136 @@ function StudentFee() {
                   >
                     <h3
                       style={{
+                        backgroundColor: "white",
+                        padding: "10px 8px",
+                        borderRadius: "5px",
                         fontSize: "14px",
-                        backgroundColor: "lightgray",
-                        padding: "5px 10px",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
                         fontWeight: "600",
-                        borderRadius: "20px",
+                        border: "1px solid lightgray",
                       }}
                     >
-                      Amount Received
+                      Transactions History
                     </h3>
                     <h3
                       style={{
-                        fontSize: "14px",
+                        fontSize: "12px",
                         fontWeight: "normal",
-                        // padding: "4px",
-                        padding: `${
-                          studentFee ==
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ||
-                          studentFee >
-                            selectedAdmissionDetail?.course_fee?.service_charge
-                            ? "5px 10px"
-                            : "4px"
-                        }`,
-                        color: `${
-                          studentFee ==
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ||
-                          studentFee >
-                            selectedAdmissionDetail?.course_fee?.service_charge
-                            ? "white"
-                            : "black"
-                        }`,
-                        backgroundColor: `${
-                          studentFee ==
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ||
-                          studentFee >
-                            selectedAdmissionDetail?.course_fee?.service_charge
-                            ? "lightgreen"
-                            : ""
-                        }`,
-                        borderRadius: `${
-                          studentFee ==
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ||
-                          studentFee >
-                            selectedAdmissionDetail?.course_fee?.service_charge
-                            ? "5px"
-                            : ""
-                        }`,
+                        padding: "4px",
+                        flexGrow: "1",
+                        display: "flex",
+                        justifyContent: "end",
+                        alignItems: "center",
                       }}
                     >
-                      {studentFee ==
-                        selectedAdmissionDetail?.course_fee?.service_charge ||
-                      studentFee >
-                        selectedAdmissionDetail?.course_fee?.service_charge
-                        ? "Paid"
-                        : studentFee +
-                          ` / ${selectedAdmissionDetail?.course_fee?.service_charge}`}
-                    </h3>
-                    {studentFee >
-                      selectedAdmissionDetail?.course_fee?.service_charge && (
-                      <h3
+                      <GppMaybeIcon
                         style={{
-                          fontSize: "12px",
-                          fontWeight: "normal",
-                          padding: "4px",
-                          flexGrow: "1",
-                          display: "flex",
-                          justifyContent: "end",
-                          alignItems: "center",
+                          width: "15px",
+                          height: "15px",
+                          marginRight: "5px",
+                          color: "gray",
                         }}
-                      >
-                        <GppMaybeIcon
-                          style={{
-                            width: "15px",
-                            height: "15px",
-                            marginRight: "5px",
-                            color: "gray",
-                          }}
-                        />
-                        Amount to be paid to college:{" "}
-                        {studentFee -
-                          selectedAdmissionDetail?.course_fee?.service_charge -
-                          collegeFee}
-                      </h3>
-                    )}
+                      />
+                      Amount to be received: {getAmountToReceiveText()}
+                    </h3>
                   </div>
                 </div>
-                <div style={{ border: "1px solid gray", padding: "5px" }}>
+                <div style={{ padding: "5px", border: "1px solid gray" }}>
                   <Stack style={{}}>
                     <BasicTable
                       columns={TransactionHead}
                       rows={transactions}
                       onClickFunction={getDetail}
                     />
-                    {studentFee !=
-                      selectedAdmissionDetail?.course_fee?.service_charge && (
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "5px",
-                          marginTop: "10px",
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "5px",
+                        marginTop: "10px",
+                      }}
+                    >
+                      <TextField
+                        id="outlined-basic"
+                        name="description"
+                        label="Transation Ref"
+                        variant="outlined"
+                        autoComplete="off"
+                        style={{ width: "100%" }}
+                        sx={{
+                          "& .MuiInputBase-root": {
+                            height: "45px",
+                            borderRadius: "8px",
+                            fontSize: "14px",
+                          },
+                          "& .MuiInputLabel-root": {
+                            top: "-3px",
+                            fontSize: "14px",
+                          },
                         }}
-                      >
-                        <TextField
-                          id="outlined-basic"
-                          name="description"
-                          label="Transation Ref"
-                          variant="outlined"
-                          autoComplete="off"
-                          style={{ width: "100%" }}
-                          sx={{
-                            "& .MuiInputBase-root": {
-                              height: "50px",
-                              borderRadius: "8px",
-                            },
-                            "& .MuiInputLabel-root": {
-                              top: "-2px",
-                              fontSize: "14px",
-                            },
-                          }}
-                          onChange={(e) => handleChange(e)}
-                        />
+                        onChange={(e) => handleChange(e)}
+                      />
 
-                        <select
-                          id="my-select"
-                          name="mode_of_payment"
-                          style={{
-                            height: "50px",
+                      <select
+                        id="my-select"
+                        name="mode_of_payment"
+                        style={{
+                          height: "45px",
+                          borderRadius: "8px",
+                          width: "100%",
+                          border: "1px solid lightgray",
+                          fontSize: "14px",
+                        }}
+                        onChange={(e) => handleChange(e)}
+                      >
+                        <option value="">Select Payment Mode</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Gpay">Gpay</option>
+                        <option value="Check">Check</option>
+                      </select>
+                      <DatePicker
+                        className="paymentDate"
+                        selected={dateOfPayment}
+                        onChange={(date) => setDateOfPayment(date)}
+                        placeholderText="Date"
+                      />
+                      <TextField
+                        id="outlined-basic"
+                        name="amount"
+                        label="Amount"
+                        variant="outlined"
+                        autoComplete="off"
+                        style={{ width: "100%" }}
+                        sx={{
+                          "& .MuiInputBase-root": {
+                            height: "45px",
                             borderRadius: "8px",
-                            width: "100%",
-                          }}
-                          onChange={(e) => handleChange(e)}
-                        >
-                          <option value="">Select Payment Mode</option>
-                          <option value="Cash">Cash</option>
-                          <option value="Gpay">Gpay</option>
-                          <option value="Check">Check</option>
-                        </select>
-                        <DatePicker
-                          className="paymentDate"
-                          selected={dateOfPayment}
-                          onChange={(date) => setDateOfPayment(date)}
-                          placeholderText="DD-MM-YYYY"
-                        />
-                        <TextField
-                          id="outlined-basic"
-                          name="amount"
-                          label="Amount"
-                          variant="outlined"
-                          autoComplete="off"
-                          style={{ width: "100%" }}
-                          sx={{
-                            "& .MuiInputBase-root": {
-                              height: "50px",
-                              borderRadius: "8px",
-                            },
-                            "& .MuiInputLabel-root": {
-                              top: "-2px",
-                              fontSize: "14px",
-                            },
-                          }}
-                          onChange={(e) => handleChange(e)}
-                        />
-                        <Button
-                          variant="contained"
-                          style={{
-                            height: "50px",
-                            borderRadius: "8px",
-                            textTransform: "inherit",
-                          }}
-                          onClick={() => saveTransation()}
-                        >
-                          Save
-                        </Button>
-                      </div>
-                    )}
+                            fontSize: "14px",
+                          },
+                          "& .MuiInputLabel-root": {
+                            top: "-3px",
+                            fontSize: "14px",
+                          },
+                        }}
+                        onChange={(e) => handleChange(e)}
+                      />
+                      <Button
+                        variant="contained"
+                        style={{
+                          height: "43px",
+                          borderRadius: "8px",
+                          textTransform: "inherit",
+                          backgroundColor: "#0E8D57",
+                        }}
+                        onClick={() => saveTransation()}
+                      >
+                        Save
+                      </Button>
+                    </div>
                   </Stack>
                 </div>
-                {/* {studentFee > 0 && ( */}
+
                 <div style={{ marginTop: "50px" }}>
                   <div
                     style={{
@@ -552,75 +590,41 @@ function StudentFee() {
                   >
                     <h3
                       style={{
+                        backgroundColor: "white",
+                        padding: "10px 8px",
+                        borderRadius: "5px",
                         fontSize: "14px",
-                        backgroundColor: "lightgray",
-                        padding: "5px 10px",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
                         fontWeight: "600",
-                        borderRadius: "20px",
+                        border: "1px solid lightgray",
                       }}
                     >
-                      Amount Paid
+                      Amount Paid To College
                     </h3>
                     <h3
                       style={{
                         fontSize: "14px",
                         fontWeight: "normal",
-                        padding: `${
-                          calculateTotalFee() -
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ==
-                          calculateCollectedTotalFee()
-                            ? "5px 10px"
-                            : "4px"
-                        }`,
-                        color: `${
-                          calculateTotalFee() -
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ==
-                          calculateCollectedTotalFee()
-                            ? "white"
-                            : "black"
-                        }`,
-                        backgroundColor: `${
-                          calculateTotalFee() -
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ==
-                          calculateCollectedTotalFee()
-                            ? "lightgreen"
-                            : ""
-                        }`,
-                        borderRadius: `${
-                          calculateTotalFee() -
-                            selectedAdmissionDetail?.course_fee
-                              ?.service_charge ==
-                          calculateCollectedTotalFee()
-                            ? "5px"
-                            : ""
-                        }`,
+                        padding: "10px",
                       }}
                     >
-                      {calculateTotalFee() -
-                        selectedAdmissionDetail?.course_fee?.service_charge ==
-                      calculateCollectedTotalFee()
-                        ? "Paid"
-                        : calculateCollectedTotalFee() +
-                          ` / ${
-                            calculateTotalFee() -
-                            selectedAdmissionDetail?.course_fee?.service_charge
-                          }`}
+                      {getCollegePaymentText()}
                     </h3>
                   </div>
-                  <div style={{ border: "1px solid gray", padding: "5px" }}>
+                  <div style={{ padding: "5px", border: "1px solid gray" }}>
                     <Stack style={{}}>
                       <BasicTable
                         columns={TransactionHead}
                         rows={collegeTransactionRow}
                         onClickFunction={getDetail}
                       />
-                      {collegeFee !=
+                      {collegeFee !==
                         calculateTotalFee() -
-                          selectedAdmissionDetail?.course_fee
-                            ?.service_charge && (
+                          (Number(
+                            selectedAdmissionDetail?.course_fee?.service_charge
+                          ) || 0) && (
                         <div
                           style={{
                             display: "flex",
@@ -637,11 +641,11 @@ function StudentFee() {
                             style={{ width: "100%" }}
                             sx={{
                               "& .MuiInputBase-root": {
-                                height: "50px",
+                                height: "45px",
                                 borderRadius: "8px",
                               },
                               "& .MuiInputLabel-root": {
-                                top: "-2px",
+                                top: "-3px",
                                 fontSize: "14px",
                               },
                             }}
@@ -651,9 +655,10 @@ function StudentFee() {
                             id="my-select"
                             name="mode_of_payment"
                             style={{
-                              height: "50px",
+                              height: "45px",
                               borderRadius: "8px",
                               width: "100%",
+                              border: "1px solid lightgray",
                             }}
                             onChange={(e) => handleCollegeChange(e)}
                           >
@@ -677,11 +682,11 @@ function StudentFee() {
                             style={{ width: "100%" }}
                             sx={{
                               "& .MuiInputBase-root": {
-                                height: "50px",
+                                height: "45px",
                                 borderRadius: "8px",
                               },
                               "& .MuiInputLabel-root": {
-                                top: "-2px",
+                                top: "-3px",
                                 fontSize: "14px",
                               },
                             }}
@@ -690,9 +695,10 @@ function StudentFee() {
                           <Button
                             variant="contained"
                             style={{
-                              height: "50px",
+                              height: "43px",
                               borderRadius: "8px",
                               textTransform: "inherit",
+                              backgroundColor: "#0E8D57",
                             }}
                             onClick={() => saveCollegeTransation()}
                           >
@@ -703,7 +709,6 @@ function StudentFee() {
                     </Stack>
                   </div>
                 </div>
-                {/* )} */}
               </div>
             </div>
           }

@@ -42,7 +42,7 @@ function Income({ data }) {
                     fontSize: "20px",
                   }}
                 >
-                  120,000,000
+                  {data}
                 </span>
               </div>
               <span

@@ -8,56 +8,18 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-// export default function BasicTable({ columns, rows, onClickFunction }) {
-//   return (
-//     <TableContainer component={Paper}>
-//       <Table sx={{ minWidth: 650 }} aria-label="simple table">
-//         <TableHead>
-//           <TableRow>
-//             <TableCell style={{ fontWeight: "bold" }}>S/N</TableCell>
-//             {columns.map((col, index) => (
-//               <TableCell
-//                 key={index}
-//                 align="left"
-//                 style={{ fontWeight: "bold" }}
-//               >
-//                 {col}
-//               </TableCell>
-//             ))}
-//             <TableCell style={{ fontWeight: "bold" }}>Action</TableCell>
-//           </TableRow>
-//         </TableHead>
-//         <TableBody>
-//           {rows.map((row, rowIndex) => (
-//             <TableRow
-//               key={rowIndex}
-//               sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-//               onClick={() => onClickFunction(row)}
-//             >
-//               <TableCell key={rowIndex} component="td" align="left">
-//                 {rowIndex + 1}
-//               </TableCell>
-//               {Object.keys(row).map((key, cellIndex) => (
-//                 <TableCell key={cellIndex} component="td" align="left">
-//                   {row[key]}
-//                 </TableCell>
-//               ))}
-//               <TableCell key={rowIndex} component="td" align="left">
-//                 <DeleteIcon />
-//               </TableCell>
-//             </TableRow>
-//           ))}
-//         </TableBody>
-//       </Table>
-//     </TableContainer>
-//   );
-// }
-
-export default function BasicTable({ columns, rows, onClickFunction }) {
+export default function BasicTable({
+  columns,
+  rows,
+  onClickFunction,
+  deleteFunction,
+}) {
   return (
     <TableContainer component={Paper} sx={{ backgroundColor: "white" }}>
       <Table sx={{ minWidth: 650 }} aria-label="simple table">
-        <TableHead sx={{ borderBottom: "1px solid gray" }}>
+        <TableHead
+          sx={{ borderBottom: "1px solid gray", backgroundColor: "#898989" }}
+        >
           <TableRow>
             {/* <TableCell style={{ fontWeight: "bold" }} align="center">
               S/N
@@ -66,13 +28,13 @@ export default function BasicTable({ columns, rows, onClickFunction }) {
               <TableCell
                 key={index}
                 align="center"
-                style={{ fontWeight: "bold", color: "#898989" }}
+                style={{ fontWeight: "bold", color: "white" }}
               >
                 {col}
               </TableCell>
             ))}
             <TableCell
-              style={{ fontWeight: "bold", color: "#898989" }}
+              style={{ fontWeight: "bold", color: "white" }}
               align="center"
             >
               Action
@@ -86,7 +48,7 @@ export default function BasicTable({ columns, rows, onClickFunction }) {
               key={row.id || rowIndex}
               sx={{
                 "&:last-child td, &:last-child th": { border: 0 },
-                backgroundColor: rowIndex % 2 ? "#fafafa" : "#f0f0f0",
+                // backgroundColor: rowIndex % 2 ? "#fafafa" : "#f0f0f0",
                 textTransform: "capitalize",
               }}
               onClick={() => onClickFunction(row, rowIndex)}
@@ -102,7 +64,13 @@ export default function BasicTable({ columns, rows, onClickFunction }) {
                 </TableCell>
               ))}
               <TableCell component="td" align="center">
-                <DeleteIcon sx={{ color: "#898989", cursor: "pointer" }} />
+                <DeleteIcon
+                  sx={{ color: "#898989", cursor: "pointer" }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteFunction(row, rowIndex);
+                  }}
+                />
               </TableCell>
             </TableRow>
           ))}

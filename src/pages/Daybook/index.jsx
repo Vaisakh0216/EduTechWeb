@@ -9,6 +9,7 @@ import { getAllCategories } from "../../services/getAllCategories";
 import DatePicker from "react-datepicker";
 import { createTransaction } from "../../services/createTransaction";
 import { getAllDaybookTransactions } from "../../services/getAllDaybookTransactions";
+import SimpleDialogDemo from "../../components/atoms/DialogBox";
 
 function Daybook() {
   const columns = [
@@ -19,6 +20,7 @@ function Daybook() {
     "Expense Due",
     "Date",
   ];
+  const [openDialog, setOpenDialog] = useState(false);
   const [allTransactions, setAllTransactions] = useState([]);
   const [completeTransactions, setCompleteTransactions] = useState([]);
   const [value, setValue] = useState(null);
@@ -30,6 +32,7 @@ function Daybook() {
   });
   const [amount, setAmount] = useState();
   const [mode, setMode] = useState();
+  const [createOrEdit, setCreateOrEdit] = useState("");
 
   const getTransactions = () => {
     const payload = {
@@ -41,10 +44,52 @@ function Daybook() {
       setCompleteTransactions(res?.data);
       setAllTransactions(
         res?.data?.map((item) => ({
-          categoty: item?.category,
-          income: <span style={{ color: "green" }}>{item?.income}</span>,
+          categoty: (
+            <span
+              style={{
+                padding: "5px",
+                borderRadius: "8px 0px",
+                fontWeight: "600",
+              }}
+            >
+              {item?.category}
+            </span>
+          ),
+          income: (
+            <span
+              style={
+                item?.income > 0
+                  ? {
+                      backgroundColor: "#E1F5E6",
+                      padding: "5px",
+                      color: "#0E8D57",
+                      borderRadius: "8px",
+                      fontWeight: "600",
+                    }
+                  : {}
+              }
+            >
+              {item?.income}
+            </span>
+          ),
           incomeDue: item?.income_due,
-          expense: <span style={{ color: "red" }}>{item?.expense}</span>,
+          expense: (
+            <span
+              style={
+                item?.expense > 0
+                  ? {
+                      backgroundColor: "#FFE5DF",
+                      padding: "5px",
+                      color: "#B71C19",
+                      borderRadius: "8px",
+                      fontWeight: "600",
+                    }
+                  : {}
+              }
+            >
+              {item?.expense}
+            </span>
+          ),
           expenseDue: item?.expense_due < 0 ? 0 : item?.expense_due,
           date: item?.date,
         }))
@@ -86,23 +131,19 @@ function Daybook() {
       category_id: selectedCategory?.id,
       branch_id: 1,
     };
-
-    console.log("the payload", payload);
-
     createTransaction(payload).then((res) => {
       getTransactions();
       setAmount("");
       setDateOfPayment();
       setSelectedCategory({});
+      setOpenDialog(false);
     });
   };
-
-  console.log("the", selectedCategory);
 
   return (
     <div>
       <h2>Daybook</h2>
-      <div
+      {/* <div
         style={{
           marginBottom: "20px",
           display: "flex",
@@ -151,7 +192,7 @@ function Daybook() {
             <option value="4">Sulthan Bathery</option>
           </select>
         </div>
-      </div>
+      </div> */}
       <div
         style={{
           display: "flex",
@@ -162,133 +203,218 @@ function Daybook() {
       >
         <div
           style={{
-            backgroundColor: "lightgreen",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
-          Total Income:{" "}
-          <span style={{ fontWeight: "normal" }}>{totalIncome()}</span>
+          Total Income:
+          <span
+            style={{
+              fontWeight: "600",
+              marginLeft: "5px",
+              color: "#599B87",
+            }}
+          >
+            {totalIncome()}
+          </span>
         </div>
         <div
           style={{
-            backgroundColor: "orange",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
           Total Expense:{" "}
-          <span style={{ fontWeight: "normal" }}>{totalExpense()}</span>
+          <span
+            style={{
+              fontWeight: "600",
+              marginLeft: "5px",
+              color: "#B55756",
+            }}
+          >
+            {totalExpense()}
+          </span>
         </div>
         <div
           style={{
-            backgroundColor: "lightblue",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
           Balance:{" "}
-          <span style={{ fontWeight: "normal" }}>
+          <span
+            style={{
+              fontWeight: "600",
+              marginLeft: "5px",
+            }}
+          >
             {totalIncome() - totalExpense()}
           </span>
         </div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          width: "60%",
-          gap: "10px",
-          margin: "20px 0px",
-        }}
-      >
-        <select
-          id="my-select"
-          style={{
-            borderRadius: "8px",
-            border: "1px solid lightgray",
-            padding: "10px",
-            fontSize: "14px",
-            height: "45px",
-          }}
-          value={selectedCategory.id}
-          onChange={(e) => {
-            const selectedId = e.target.value;
-            const selectedCat = allCategories?.find(
-              (cat) => cat.id == selectedId
-            );
-            setSelectedCategory({
-              id: selectedCat?.id || "",
-              name: selectedCat?.name || "",
-            });
-          }}
-        >
-          <option value="">Select Category</option>
-          {allCategories?.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-        <select
-          id="my-select"
-          name="mode"
-          style={{
-            height: "45px",
-            borderRadius: "8px",
-            border: "1px solid lightgray",
-          }}
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-        >
-          <option value="">Select Payment Mode</option>
-          <option value="Cash">Cash</option>
-          <option value="Gpay">Gpay</option>
-          <option value="Check">Check</option>
-        </select>
-        <DatePicker
-          className="transaction"
-          selected={dateOfPayment}
-          onChange={(date) => setDateOfPayment(date)}
-          placeholderText="date"
-        />
-        <TextField
-          id="outlined-basic"
-          name="amount"
-          label="amount"
-          variant="outlined"
-          sx={{
-            "& .MuiInputBase-root": {
-              height: "45px",
-              borderRadius: "8px",
-              backgroundColor: "white",
-            },
-            "& .MuiInputLabel-root": {
-              top: "-5px",
-              fontSize: "14px",
-            },
-          }}
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
         <Button
-          variant="contained"
           style={{
-            height: "45px",
-            borderRadius: "8px",
             textTransform: "inherit",
+            height: "40px",
+            borderRadius: "5px",
+            color: "white",
           }}
-          onClick={() => saveTransaction()}
+          variant="contained"
+          onClick={() => {
+            setOpenDialog(true);
+          }}
         >
-          Save
+          Add Tranaction
         </Button>
       </div>
+      {openDialog && (
+        <SimpleDialogDemo
+          open={openDialog}
+          setOpen={setOpenDialog}
+          content={
+            <div style={{ height: "300px" }}>
+              <div style={{ padding: "0px 20px 0px 20px" }}>
+                <h4 style={{ fontWeight: "600", fontSize: "16px" }}>
+                  Create Transaction
+                </h4>
+                <div style={{ display: "flex", gap: 10 }}>
+                  <select
+                    id="my-select"
+                    style={{
+                      borderRadius: "8px",
+                      border: "1px solid lightgray",
+                      padding: "10px",
+                      fontSize: "14px",
+                      height: "45px",
+                      width: "250px",
+                    }}
+                    value={selectedCategory.id}
+                    onChange={(e) => {
+                      const selectedId = e.target.value;
+                      const selectedCat = allCategories?.find(
+                        (cat) => cat.id == selectedId
+                      );
+                      setSelectedCategory({
+                        id: selectedCat?.id || "",
+                        name: selectedCat?.name || "",
+                      });
+                    }}
+                  >
+                    <option value="">Select Category</option>
+                    {allCategories?.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    id="my-select"
+                    name="mode"
+                    style={{
+                      height: "45px",
+                      borderRadius: "8px",
+                      border: "1px solid lightgray",
+                      width: "250px",
+                      fontSize: "14px",
+                      zIndex: "10px",
+                    }}
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value)}
+                  >
+                    <option value="">Select Payment Mode</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Gpay">Gpay</option>
+                    <option value="Check">Check</option>
+                  </select>
+                </div>
+                <div style={{ display: "flex", gap: 10, marginTop: "10px" }}>
+                  <DatePicker
+                    className="daybookTransaction"
+                    selected={dateOfPayment}
+                    onChange={(date) => setDateOfPayment(date)}
+                    placeholderText="Date"
+                    popperPlacement="right"
+                  />
+                  <TextField
+                    id="outlined-basic"
+                    name="amount"
+                    label="amount"
+                    variant="outlined"
+                    sx={{
+                      zIndex: 0,
+                      "& .MuiInputBase-root": {
+                        height: "45px",
+                        borderRadius: "8px",
+                        backgroundColor: "white",
+                        width: "250px",
+                      },
+                      "& .MuiInputLabel-root": {
+                        top: "-5px",
+                        fontSize: "14px",
+                      },
+                    }}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+                </div>
+                {createOrEdit != "detail" && (
+                  <div
+                    style={{
+                      padding: "30px 20px",
+                      display: "flex",
+                      justifyContent: "end",
+                      textTransform: "inherit",
+                    }}
+                  >
+                    <Button
+                      variant="outlined"
+                      onClick={() => setOpenDialog(false)}
+                      style={{
+                        textTransform: "inherit",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="contained"
+                      style={{
+                        textTransform: "inherit",
+                        cursor: "pointer",
+                        marginLeft: "20px",
+                      }}
+                      onClick={() => saveTransaction()}
+                    >
+                      {createOrEdit === "detail" ? "Update" : "Create"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          }
+        />
+      )}
+
       <BasicTable columns={columns} rows={allTransactions} />
     </div>
   );

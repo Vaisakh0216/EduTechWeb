@@ -3,7 +3,7 @@ import React from "react";
 import SupervisedUserCircleIcon from "@mui/icons-material/SupervisedUserCircle";
 import netProfit from "../../assets/netProfit.svg";
 
-function Net({ inc, exp }) {
+function Net({ data }) {
   return (
     <Card
       sx={{
@@ -42,7 +42,7 @@ function Net({ inc, exp }) {
                     fontSize: "20px",
                   }}
                 >
-                  119,500,000
+                  {data}
                 </span>
               </div>
               <span

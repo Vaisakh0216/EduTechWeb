@@ -6,7 +6,7 @@ import {
   InputAdornment,
   Avatar,
 } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { Children, useEffect, useState } from "react";
 import BasicTable from "../../../components/atoms/Table";
 import Drawer from "../../../components/atoms/Drawer";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -24,10 +24,13 @@ import { createInstitutionCourses } from "../../../services/createInstitutionCou
 import { updateCourseFee } from "../../../services/updateCourseFee";
 import SearchIcon from "@mui/icons-material/Search";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import { toast, ToastContainer } from "react-toastify";
+import { deleteCollege } from "../../../services/deleteCollege";
 
 function College() {
   const [open, setOpen] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(false);
   const [collegeDetails, setCollegeDetails] = useState({
     name: "",
     short_code: "",
@@ -166,25 +169,36 @@ function College() {
     };
     if (validateForm()) {
       setLoading(true);
-      if (createOrEdit == "edit") {
+      if (createOrEdit == "edit" || createOrEdit == "update") {
         updateCollege(payload, collegeDetails?.id).then((res) => {
           setLoading(false);
           setOpen(false);
           getCollegelist();
         });
       } else {
-        createCollege(payload).then((res) => {
-          setLoading(false);
-          setOpen(false);
-          getCollegelist();
-        });
+        createCollege(payload)
+          .then((res) => {
+            setLoading(false);
+            setOpen(false);
+            getCollegelist();
+            toast("College created successfully", {
+              hideProgressBar: true,
+              type: "success",
+              theme: "colored",
+            });
+          })
+          .catch((err) => {
+            toast("Something went wrong!", {
+              hideProgressBar: true,
+              type: "error",
+              theme: "colored",
+            });
+          });
       }
     }
   };
 
   const handleCourseSubmit = () => {
-    console.log("this is res", createOrEdit);
-
     if (createOrEdit == "create") {
       const payload = {
         course_id: courseDetail?.course_id,
@@ -245,7 +259,11 @@ function College() {
         collegeDetails?.course_offered?.filter(
           (res) => res?.course_id == courseDetail?.course_id
         )[0]?.id
-      ).then((res) => {});
+      ).then((res) => {
+        setOpenDialog(false);
+        getCollegelist();
+        setOpen(false);
+      });
     }
   };
 
@@ -268,11 +286,38 @@ function College() {
     courseList?.find((item) => item?.id == courseDetail?.course_id)?.duration
   );
 
-  console.log("the college details", collegeDetails);
-  console.log("status", createOrEdit);
+  const deleteFunction = (res, indexs) => {
+    setDeleteDialog(true);
+    const data = entireCollegeList.find((col) => col?.name === res?.name);
+    setCollegeDetails({
+      name: data?.name,
+      short_code: data?.short_code,
+      email: data?.email,
+      phone: data?.phone,
+      website: data?.website,
+      course_offered: data?.course_fees,
+      id: data?.id,
+    });
+  };
+
+  const confirmDelete = () => {
+    deleteCollege(collegeDetails?.id).then((res) => {
+      setDeleteDialog(false);
+      setLoading(false);
+      setOpen(false);
+      getCollegelist();
+      toast("College deleted successfully", {
+        hideProgressBar: true,
+        type: "success",
+        theme: "colored",
+      });
+    });
+  };
+  console.log("this is create or edit", createOrEdit);
 
   return (
     <div>
+      <ToastContainer />
       <div
         style={{
           display: "flex",
@@ -332,7 +377,6 @@ function College() {
           <Button
             variant="contained"
             style={{
-              background: "linear-gradient(to right, #14ADD6, #384295)",
               fontSize: "14px",
               textTransform: "inherit",
               cursor: "pointer",
@@ -357,6 +401,7 @@ function College() {
           columns={columns}
           rows={collegeList}
           onClickFunction={getCollegeDetail}
+          deleteFunction={deleteFunction}
         />
       </div>
       {open && (
@@ -375,7 +420,7 @@ function College() {
                 }}
               >
                 <h3>
-                  {createOrEdit === "detail"
+                  {createOrEdit === "detail" || createOrEdit === "edit"
                     ? "Update College"
                     : "Create College"}
                 </h3>
@@ -386,7 +431,7 @@ function College() {
                     gap: "5px",
                   }}
                 >
-                  {createOrEdit === "detail" && (
+                  {createOrEdit == "detail" && (
                     <CreateIcon onClick={() => setCreateOrEdit("edit")} />
                   )}
                   <ClearIcon onClick={() => setOpen(false)} />
@@ -596,8 +641,7 @@ function College() {
                       <h4 style={{ fontWeight: "600", fontSize: "16px" }}>
                         Course
                       </h4>
-                      {(createOrEdit === "create" ||
-                        createOrEdit === "edit") && (
+                      {createOrEdit === "detail" && (
                         <div
                           style={{
                             backgroundColor: "#031C30",
@@ -608,10 +652,12 @@ function College() {
                           onClick={() => {
                             setOpenDialog(true);
                             setCourseDetail();
-                            setCreateOrEdit("create");
                           }}
                         >
-                          <AddIcon style={{ color: "white" }} />
+                          <AddIcon
+                            style={{ color: "white" }}
+                            onClick={() => setCreateOrEdit("create")}
+                          />
                         </div>
                       )}
                     </div>
@@ -637,6 +683,7 @@ function College() {
                             <CreateIcon
                               fontSize="small"
                               onClick={() => {
+                                setCreateOrEdit("edit");
                                 setOpenDialog(true);
                                 setCourseDetail({
                                   course_id: item?.course_id,
@@ -1148,40 +1195,40 @@ function College() {
                                   : ""}
                               </div>
                             </div>
-                            {createOrEdit != "detail" && (
-                              <div
+                            <div
+                              style={{
+                                padding: "30px 20px",
+                                display: "flex",
+                                justifyContent: "end",
+                                textTransform: "inherit",
+                              }}
+                            >
+                              <Button
+                                variant="outlined"
+                                onClick={() => setOpenDialog(false)}
                                 style={{
-                                  padding: "30px 20px",
-                                  display: "flex",
-                                  justifyContent: "end",
                                   textTransform: "inherit",
+                                  cursor: "pointer",
                                 }}
                               >
-                                <Button
-                                  variant="outlined"
-                                  onClick={() => setOpenDialog(false)}
-                                  style={{
-                                    textTransform: "inherit",
-                                    cursor: "pointer",
-                                  }}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  variant="contained"
-                                  style={{
-                                    textTransform: "inherit",
-                                    cursor: "pointer",
-                                    marginLeft: "20px",
-                                  }}
-                                  onClick={() => handleCourseSubmit()}
-                                >
-                                  {createOrEdit === "detail"
-                                    ? "Update"
-                                    : "Create"}
-                                </Button>
-                              </div>
-                            )}
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="contained"
+                                style={{
+                                  textTransform: "inherit",
+                                  cursor: "pointer",
+                                  marginLeft: "20px",
+                                }}
+                                onClick={() => handleCourseSubmit()}
+                              >
+                                {createOrEdit === "detail" ||
+                                createOrEdit === "edit"
+                                  ? "Update"
+                                  : "Create"}
+                              </Button>
+                            </div>
+                            \{" "}
                           </div>
                         }
                       />
@@ -1219,6 +1266,68 @@ function College() {
                   </Button>
                 </div>
               )}
+            </div>
+          }
+        />
+      )}
+      {deleteDialog && (
+        <SimpleDialogDemo
+          open={deleteDialog}
+          setOpen={setDeleteDialog}
+          content={
+            <div
+              style={{
+                padding: "0px 20px 0px 20px",
+              }}
+            >
+              <h4
+                style={{
+                  fontWeight: "600",
+                  fontSize: "16px",
+                  textAlign: "center",
+                  margin: 0,
+                }}
+              >
+                Delete
+              </h4>
+              <p
+                style={{
+                  marginTop: "10px",
+                  fontSize: "14px",
+                }}
+              >
+                Are you sure, you want to delete the college?
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  margin: "10px",
+                  gap: 10,
+                }}
+              >
+                <Button
+                  style={{
+                    backgroundColor: "white",
+                    border: "1px solid lightgray",
+                    textTransform: "inherit",
+                  }}
+                  onClick={() => setDeleteDialog(false)}
+                >
+                  No
+                </Button>
+                <Button
+                  style={{
+                    backgroundColor: "#775da6",
+                    border: "1px solid lightgray",
+                    textTransform: "inherit",
+                    color: "white",
+                  }}
+                  onClick={() => confirmDelete()}
+                >
+                  Yes
+                </Button>
+              </div>
             </div>
           }
         />

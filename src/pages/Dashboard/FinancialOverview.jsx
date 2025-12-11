@@ -2,21 +2,13 @@ import { Card } from "@mui/material";
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 
-const PieChart = ({ title, subtitle }) => {
-  const series = [25, 15, 44, 55, 41, 17];
-
+const PieChart = ({ title, subtitle, keySeries, valueSeries }) => {
+  console.log("the", keySeries, valueSeries);
   const options = {
     chart: {
       type: "pie",
     },
-    labels: [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-    ],
+    labels: keySeries ? keySeries : "",
     theme: {
       monochrome: {
         enabled: true,
@@ -71,9 +63,9 @@ const PieChart = ({ title, subtitle }) => {
     >
       <ReactApexChart
         options={options}
-        series={series}
+        series={valueSeries ? valueSeries : ""}
         type="pie"
-        width={490}
+        width={410}
       />
     </Card>
   );

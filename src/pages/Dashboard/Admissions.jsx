@@ -43,7 +43,7 @@ function AdmissionTotal({ data }) {
                     fontSize: "20px",
                   }}
                 >
-                  200,00
+                  {data}
                 </span>
               </div>
               <span

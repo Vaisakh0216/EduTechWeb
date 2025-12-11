@@ -31,7 +31,7 @@ function Calls() {
     "Created Date",
   ];
   const [leadData, setLeadData] = useState({
-    status: "",
+    status: "pending",
     notes: "",
   });
   const [callsRow, setCallsRow] = useState([]);

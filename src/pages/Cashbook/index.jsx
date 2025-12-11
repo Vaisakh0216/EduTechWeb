@@ -58,16 +58,54 @@ function Cashbook() {
       setCompleteTransactions(res?.data);
       setAllTransactions(
         res?.data?.map((item) => ({
-          categoty: item?.description,
+          categoty: (
+            <span
+              style={{
+                padding: "5px",
+                borderRadius: "8px 0px",
+                fontWeight: "600",
+              }}
+            >
+              {item?.description}
+            </span>
+          ),
           credit:
             item?.type == "credit" ? (
-              <span style={{ color: "green" }}>{item?.amount}</span>
+              <span
+                style={
+                  item?.amount > 0
+                    ? {
+                        backgroundColor: "#E1F5E6",
+                        padding: "5px",
+                        color: "#0E8D57",
+                        borderRadius: "8px",
+                        fontWeight: "600",
+                      }
+                    : {}
+                }
+              >
+                {item?.amount}
+              </span>
             ) : (
               0
             ),
           debit:
             item?.type == "debit" ? (
-              <span style={{ color: "red" }}>{item?.amount}</span>
+              <span
+                style={
+                  item?.amount > 0
+                    ? {
+                        backgroundColor: "#FFE5DF",
+                        padding: "5px",
+                        color: "#B71C19",
+                        borderRadius: "8px",
+                        fontWeight: "600",
+                      }
+                    : {}
+                }
+              >
+                {item?.amount}
+              </span>
             ) : (
               0
             ),
@@ -156,41 +194,67 @@ function Cashbook() {
       >
         <div
           style={{
-            backgroundColor: "lightgreen",
-            width: "150px",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
           Credited:{" "}
-          <span style={{ fontWeight: "normal" }}>{totalCredit()}</span>
+          <span
+            style={{
+              fontWeight: "600",
+              marginLeft: "5px",
+              color: "#599B87",
+            }}
+          >
+            {totalCredit()}
+          </span>
         </div>
         <div
           style={{
-            backgroundColor: "orange",
-            width: "150px",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
-          Debited: <span style={{ fontWeight: "normal" }}>{totalDebit()}</span>
+          Debited:{" "}
+          <span
+            style={{
+              fontWeight: "600",
+              marginLeft: "5px",
+              color: "#B55756",
+            }}
+          >
+            {totalDebit()}
+          </span>
         </div>
         <div
           style={{
-            backgroundColor: "lightblue",
-            width: "150px",
-            padding: "8px",
-            borderRadius: "20px",
+            padding: "10px 8px",
+            borderRadius: "5px",
             fontSize: "14px",
-            fontWeight: "bold",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontWeight: "600",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+            border: "1px solid white",
           }}
         >
           Balance:{" "}
-          <span style={{ fontWeight: "normal" }}>
+          <span style={{ fontWeight: "600", marginLeft: "5px" }}>
             {totalCredit() - totalDebit()}
           </span>
         </div>

@@ -1,4 +1,10 @@
-import { Button, FormControl, FormHelperText, TextField } from "@mui/material";
+import {
+  Button,
+  FormControl,
+  FormHelperText,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import BasicTable from "../../../components/atoms/Table";
 import Drawer from "../../../components/atoms/Drawer";
@@ -9,6 +15,8 @@ import CustomCircularProgress from "../../../components/atoms/CircularProgress";
 import { listCourses } from "../../../services/listCourses";
 import { listUniversities } from "../../../services/listUniversities";
 import courseImage from "../../../assets/course.jpg";
+import SearchIcon from "@mui/icons-material/Search";
+import FilterListIcon from "@mui/icons-material/FilterList";
 
 function Course() {
   const [open, setOpen] = useState(false);
@@ -130,7 +138,7 @@ function Course() {
 
   return (
     <div>
-      <div
+      {/* <div
         style={{
           display: "flex",
           justifyContent: "space-between",
@@ -190,33 +198,87 @@ function Course() {
             Create Course
           </Button>
         </div>
-      </div>
-      <div style={{ marginTop: "20px" }}>
+      </div> */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          width: "100%",
+          alignItems: "center",
+          marginBottom: "30px",
+        }}
+      >
+        <div>
+          <h2 style={{ fontWeight: "600" }}> Courses</h2>
+        </div>
         <div
           style={{
             display: "flex",
-            justifyContent: "space-between",
-            margin: "10px",
+            justifyContent: "center",
+            alignContent: "center",
+            gap: "10px",
           }}
         >
-          <div>
-            <h3>All Courses</h3>
-          </div>
-          <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            <span>Show</span>
-            <span
-              style={{
-                padding: "10px",
+          <TextField
+            placeholder="Search..."
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={{
+              "& .MuiInputBase-root": {
+                height: "40px",
+                borderRadius: "8px",
                 backgroundColor: "white",
-                border: "1px solid lightblue",
-                borderRadius: "5px",
-              }}
-            >
-              5
-            </span>{" "}
-            <span>Per page</span>
-          </div>
+              },
+              "& .MuiInputBase-input::placeholder": {
+                fontSize: "14px",
+              },
+            }}
+          />
+          <Button
+            variant="outlined"
+            startIcon={<FilterListIcon />}
+            style={{
+              height: "40px",
+              borderRadius: "8px",
+              fontSize: "14px",
+              textTransform: "capitalize",
+              backgroundColor: "white",
+              color: "black",
+            }}
+          >
+            Filter
+          </Button>
+          <Button
+            variant="contained"
+            style={{
+              fontSize: "14px",
+              textTransform: "inherit",
+              cursor: "pointer",
+              padding: "10px 30px",
+              borderRadius: "8px",
+              height: "40px",
+            }}
+            onClick={() => {
+              setOpen(true);
+              setCreateOrEdit("create");
+              setCourseCode("");
+              setCourseDuration("");
+              setCourseName("");
+              setUniversity("");
+            }}
+          >
+            Create Course
+          </Button>
         </div>
+      </div>
+      <div style={{ marginTop: "20px" }}>
         <div>
           <BasicTable
             columns={columns}

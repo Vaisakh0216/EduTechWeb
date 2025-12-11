@@ -91,7 +91,7 @@ function AgentDetail() {
         return sum + Number(val?.amount);
       }, 0)
     );
-    getAdmissionTransaction(params?.id, 7).then((res) => {
+    getAdmissionTransaction(params?.id, 6).then((res) => {
       setTransactionsRow(
         res?.map((item) => {
           return {
@@ -171,11 +171,11 @@ function AgentDetail() {
           reference_id: params?.id,
           amount: agentTransactionDetails?.amount,
           mode_of_payment: agentTransactionDetails?.mode_of_payment,
-          category_id: agentTransactionDetails?.category_id,
+          category_id: 6,
           branch_id: selectedBranch,
         };
         createTransaction(payload).then((res) => {
-          getAdmissionTransaction(params?.id, 7).then((res) => {
+          getAdmissionTransaction(params?.id, 6).then((res) => {
             setTransactionsRow(
               res?.map((item) => {
                 return {
@@ -401,20 +401,6 @@ function AgentDetail() {
         >
           <div>
             <h3>Agent Admissions List</h3>
-          </div>
-          <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            <span>Show</span>
-            <span
-              style={{
-                padding: "10px",
-                backgroundColor: "white",
-                border: "1px solid lightblue",
-                borderRadius: "5px",
-              }}
-            >
-              5
-            </span>{" "}
-            <span>Per page</span>
           </div>
         </div>
         <div>

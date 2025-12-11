@@ -42,7 +42,7 @@ function TotalExpense({ data }) {
                     fontSize: "20px",
                   }}
                 >
-                  500,000
+                  {data}
                 </span>
               </div>
               <span

@@ -41,7 +41,7 @@ function ResponsiveDrawer(props) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isClosing, setIsClosing] = React.useState(false);
   const [currentPath, setCurrentPath] = React.useState("");
-  const userData = JSON.parse(localStorage.getItem("userInfo"));
+  const userData = JSON?.parse(localStorage.getItem("userInfo"));
   console.log("the name", userData?.name);
 
   const handleDrawerClose = () => {
@@ -66,7 +66,7 @@ function ResponsiveDrawer(props) {
 
   const AdmissionMenu = {
     main: "Admission",
-    sub: ["Admission", "College", "Course", "Agent"],
+    sub: ["Admission", "Fee Tracking", "College", "Course", "Agent"],
   };
 
   const CRMenu = {
@@ -74,7 +74,7 @@ function ResponsiveDrawer(props) {
     sub: ["Leads", "Calls"],
   };
 
-  const Menu = [
+  const AdminMenu = [
     {
       key: "Dashboard",
       icon: <DashboardIcon />,
@@ -92,10 +92,10 @@ function ResponsiveDrawer(props) {
       key: <CustomAccordion mainMenus={CRMenu?.main} subMenus={CRMenu?.sub} />,
       icon: <SupportAgentIcon />,
     },
-    {
-      key: "Payment",
-      icon: <CurrencyRupeeIcon />,
-    },
+    // {
+    //   key: "Payment",
+    //   icon: <CurrencyRupeeIcon />,
+    // },
     {
       key: "Daybook",
       icon: <MenuBookIcon s />,
@@ -103,6 +103,17 @@ function ResponsiveDrawer(props) {
     {
       key: "Cashbook",
       icon: <ManageAccountsIcon />,
+    },
+  ];
+
+  const staffMenu = [
+    {
+      key: "Dashboard",
+      icon: <DashboardIcon />,
+    },
+    {
+      key: <CustomAccordion mainMenus={CRMenu?.main} subMenus={CRMenu?.sub} />,
+      icon: <SupportAgentIcon />,
     },
   ];
 
@@ -127,59 +138,61 @@ function ResponsiveDrawer(props) {
       </Toolbar>
       <Divider />
       <List style={{ marginTop: "20px" }}>
-        {Menu.map((text, index) => (
-          <ListItem
-            key={text.key}
-            disablePadding
-            style={{
-              marginTop: "5px",
-            }}
-          >
-            <ListItemButton
+        {(userData?.role == "admin" ? AdminMenu : staffMenu).map(
+          (text, index) => (
+            <ListItem
+              key={text.key}
+              disablePadding
               style={{
-                backgroundColor:
-                  text.key == location?.pathname?.split("/")[1]
-                    ? "#898989"
-                    : "",
-                margin: "0px 10px",
-                borderRadius: "10px",
+                marginTop: "5px",
               }}
             >
-              <ListItemIcon
+              <ListItemButton
                 style={{
-                  color:
+                  backgroundColor:
                     text.key == location?.pathname?.split("/")[1]
-                      ? "white"
-                      : "#898989",
+                      ? "#898989"
+                      : "",
+                  margin: "0px 10px",
+                  borderRadius: "10px",
                 }}
               >
-                {text?.icon}
-              </ListItemIcon>
-              {typeof text.key === "string" ? (
-                <ListItemText
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: "14px",
-                      fontWeight: "500",
-                    },
-                  }}
+                <ListItemIcon
                   style={{
                     color:
                       text.key == location?.pathname?.split("/")[1]
                         ? "white"
-                        : "black",
+                        : "#898989",
                   }}
-                  primary={text.key}
-                  onClick={() => {
-                    redirectToPage(text.key);
-                  }}
-                />
-              ) : (
-                <div>{text.key}</div>
-              )}
-            </ListItemButton>
-          </ListItem>
-        ))}
+                >
+                  {text?.icon}
+                </ListItemIcon>
+                {typeof text.key === "string" ? (
+                  <ListItemText
+                    sx={{
+                      "& .MuiListItemText-primary": {
+                        fontSize: "14px",
+                        fontWeight: "500",
+                      },
+                    }}
+                    style={{
+                      color:
+                        text.key == location?.pathname?.split("/")[1]
+                          ? "white"
+                          : "black",
+                    }}
+                    primary={text.key}
+                    onClick={() => {
+                      redirectToPage(text.key);
+                    }}
+                  />
+                ) : (
+                  <div>{text.key}</div>
+                )}
+              </ListItemButton>
+            </ListItem>
+          )
+        )}
       </List>
     </div>
   );

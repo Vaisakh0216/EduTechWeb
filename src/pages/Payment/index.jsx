@@ -15,7 +15,7 @@ function Payment() {
   ];
   return (
     <div>
-      <BasicTabs tabContent={content} tabHeaders={headers} />
+      <StudentFee />
     </div>
   );
 }

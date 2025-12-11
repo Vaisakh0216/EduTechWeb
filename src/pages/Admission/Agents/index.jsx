@@ -1,4 +1,10 @@
-import { Button, FormControl, FormHelperText, TextField } from "@mui/material";
+import {
+  Button,
+  FormControl,
+  FormHelperText,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import BasicTable from "../../../components/atoms/Table";
 import Drawer from "../../../components/atoms/Drawer";
@@ -11,6 +17,8 @@ import { listAgents } from "../../../services/listAgents";
 import { createAgent } from "../../../services/createAgent";
 import CreateIcon from "@mui/icons-material/Create";
 import { useNavigate } from "react-router-dom";
+import SearchIcon from "@mui/icons-material/Search";
+import FilterListIcon from "@mui/icons-material/FilterList";
 
 function Agents() {
   const navigate = useNavigate();
@@ -88,7 +96,23 @@ function Agents() {
       setAgentList(
         res?.map((item) => {
           return {
-            name: item?.name,
+            name: (
+              <div>
+                <span
+                  style={{
+                    padding: "10px 15px",
+                    backgroundColor: "lightgray",
+                    borderRadius: "50px",
+                    marginRight: "10px",
+                    fontWeight: "600",
+                    fontSize: "15px",
+                  }}
+                >
+                  {item?.name.charAt(0)}
+                </span>
+                {item?.name}
+              </div>
+            ),
             agent_type: item?.agent_type,
             contact_number: item?.contact_number,
             agent_fee: item?.agent_fees?.reduce((sum, val) => {
@@ -118,49 +142,68 @@ function Agents() {
         style={{
           display: "flex",
           justifyContent: "space-between",
-          backgroundColor: "white",
-          padding: "20px",
-          borderRadius: "10px",
+          width: "100%",
+          alignItems: "center",
+          marginBottom: "30px",
         }}
       >
+        <div>
+          <h2 style={{ fontWeight: "600" }}>Agents</h2>
+        </div>
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
             justifyContent: "center",
+            alignContent: "center",
             gap: "10px",
-            width: "100%",
           }}
         >
-          <span style={{ fontSize: "16px" }}>Search by agent name</span>
-          <TextField id="outlined-basic" label="Name" variant="outlined" />
-        </div>
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            justifyContent: "center",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: "30px", fontWeight: "bold" }}>1000</span>
-          <p style={{ padding: "0px", margin: "0px" }}>Total Agents</p>
-        </div>
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+          <TextField
+            placeholder="Search..."
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={{
+              "& .MuiInputBase-root": {
+                height: "40px",
+                borderRadius: "8px",
+                backgroundColor: "white",
+              },
+              "& .MuiInputBase-input::placeholder": {
+                fontSize: "14px",
+              },
+            }}
+          />
+          <Button
+            variant="outlined"
+            startIcon={<FilterListIcon />}
+            style={{
+              height: "40px",
+              borderRadius: "8px",
+              fontSize: "14px",
+              textTransform: "capitalize",
+              backgroundColor: "white",
+              color: "black",
+            }}
+          >
+            Filter
+          </Button>
           <Button
             variant="contained"
             style={{
-              fontSize: "16px",
+              background: "#775da6",
+              fontSize: "14px",
               textTransform: "inherit",
               cursor: "pointer",
+              padding: "10px 30px",
+              borderRadius: "8px",
+              height: "40px",
             }}
             onClick={() => {
               setOpen(true);
@@ -173,31 +216,6 @@ function Agents() {
         </div>
       </div>
       <div style={{ marginTop: "20px" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            margin: "10px",
-          }}
-        >
-          <div>
-            <h3>All Agents</h3>
-          </div>
-          <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            <span>Show</span>
-            <span
-              style={{
-                padding: "10px",
-                backgroundColor: "white",
-                border: "1px solid lightblue",
-                borderRadius: "5px",
-              }}
-            >
-              5
-            </span>{" "}
-            <span>Per page</span>
-          </div>
-        </div>
         <div>
           <BasicTable
             columns={columns}

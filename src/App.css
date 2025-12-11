@@ -18,6 +18,8 @@
   width: 100%;
   border-radius: 8px;
   border: 1px solid lightgray;
+  padding: 10px;
+  font-size: 14px;
 }
 
 .react-datepicker-wrapper .dob-datepicker {
@@ -25,13 +27,16 @@
   border-radius: 8px;
   border: 1px solid lightgray;
   width: 278px !important;
+  padding: 10px;
+  font-size: 14px;
 }
 .react-datepicker-wrapper .paymentDate {
-  height: 50px;
+  height: 45px;
   border-radius: 8px;
   border: 1px solid lightgray;
   width: 160px !important;
   padding: 10px;
+  font-size: 14px;
 }
 .react-datepicker-wrapper .transaction {
   height: 45px;
@@ -40,4 +45,12 @@
 }
 .textarea {
   border: 1px solid lightgray;
+}
+.react-datepicker-wrapper .daybookTransaction {
+  height: 45px;
+  border-radius: 8px;
+  border: 1px solid lightgray;
+  width: 250px;
+  padding: 10px;
+  font-size: 14px;
 }

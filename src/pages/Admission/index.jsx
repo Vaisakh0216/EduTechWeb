@@ -1,4 +1,13 @@
-import { Button, InputAdornment, TextField } from "@mui/material";
+import {
+  Button,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  InputAdornment,
+  Radio,
+  RadioGroup,
+  TextField,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import BasicTable from "../../components/atoms/Table";
 import Drawer from "../../components/atoms/Drawer";
@@ -17,6 +26,7 @@ import { updateCourseFee } from "../../services/updateCourseFee";
 import SearchIcon from "@mui/icons-material/Search";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import CreateIcon from "@mui/icons-material/Create";
+import { updateAdmission } from "../../services/updateAdmission";
 
 function Onboard() {
   const [open, setOpen] = useState(false);
@@ -83,6 +93,9 @@ function Onboard() {
   const [courseDetail, setCourseDetail] = useState();
   const [totalFeeToPay, setTotalFeeToPay] = useState(0);
   const [createOrEdit, setCreateOrEdit] = useState("");
+  const [admissionStatus, setAdmissionStatus] = useState("pending");
+
+  console.log("this is agentFeelist", agentFeelist);
 
   const fetchData = async () => {
     try {
@@ -156,6 +169,7 @@ function Onboard() {
   };
 
   const handleChange = (section, field, value) => {
+    console.log("section, field, value", section, field, value);
     setAgentFeelist((prevState) => ({
       ...prevState,
       [section]: {
@@ -163,6 +177,10 @@ function Onboard() {
         [field]: value,
       },
     }));
+  };
+
+  const handleStatusChange = (event) => {
+    setAdmissionStatus(event.target.value);
   };
 
   useEffect(() => {
@@ -183,8 +201,19 @@ function Onboard() {
   );
 
   const handleSubmit = () => {
-    const { id, ...rest } = courseDetail;
-    updateCourseFee(rest, id).then((res) => {
+    // const { id, ...rest } = courseDetail;
+    // updateCourseFee(rest, id).then((res) => {
+
+    if (createOrEdit == "create") {
+      const agentTypes = ["main", "sub", "college"];
+      const agentFields = agentTypes.reduce((acc, type, index) => {
+        const agent = agentFeelist[type];
+        if (agent?.agent_id && agent?.amount) {
+          acc[`agents[${index}][id]`] = agent.agent_id;
+          acc[`agents[${index}][fee]`] = agent.amount;
+        }
+        return acc;
+      }, {});
       const admissionPayload = {
         first_name: studentData?.first_name,
         last_name: studentData?.last_name,
@@ -200,12 +229,7 @@ function Onboard() {
         plus_two_stream: studentData?.plus_two_stream,
         parent_phone_1: studentData?.parent_phone_1,
         parent_phone_2: studentData?.parent_phone_2,
-        "agents[0][id]": agentFeelist["main"]?.agent_id,
-        "agents[0][fee]": agentFeelist["main"]?.amount,
-        "agents[1][id]": agentFeelist["sub"]?.agent_id,
-        "agents[1][fee]": agentFeelist["sub"]?.amount,
-        "agents[2][id]": agentFeelist["college"]?.agent_id,
-        "agents[2][fee]": agentFeelist["college"]?.amount,
+        ...agentFields,
         status: admissionData?.status,
         branch_id: admissionData?.branch_id,
         ref_platform: studentData?.reference,
@@ -218,18 +242,54 @@ function Onboard() {
         });
         return formData;
       };
-
       createAdmission(convertToFormData(admissionPayload)).then((res) => {
         fetchData();
         setOpen(false);
       });
-    });
+    } else {
+      const admissionUpdatePayload = {
+        first_name: studentData?.first_name,
+        last_name: studentData?.last_name,
+        email: studentData?.email,
+        dob: format(dobDate, "dd-MM-yyyy"),
+        academic_year: "2025",
+        course_id: admissionData?.course_id,
+        institute_id: admissionData?.institute_id,
+        gender: studentData?.gender,
+        admission_date: format(admissionDate, "yyyy-MM-dd"),
+        phone: studentData?.phone,
+        religion: studentData?.religion,
+        plus_two_stream: studentData?.plus_two_stream,
+        parent_phone_1: studentData?.parent_phone_1,
+        parent_phone_2: studentData?.parent_phone_2,
+        status: admissionStatus,
+        branch_id: admissionData?.branch_id,
+        ref_platform: studentData?.reference,
+        address: studentData?.address,
+        agents: ["main", "sub", "college"]
+          .map((key) => {
+            const id = agentFeelist[key]?.agent_id;
+            const fee = agentFeelist[key]?.amount;
+            if (id != null && fee != null) {
+              return { id, fee };
+            }
+            return null;
+          })
+          .filter(Boolean),
+      };
+
+      updateAdmission(admissionNumber, admissionUpdatePayload).then((res) => {
+        fetchData();
+        setOpen(false);
+      });
+    }
+    // });
   };
 
   const getDetail = (res, rowIndex) => {
+    setAdmissionNumber(res?.aNumber);
     setOpen(true);
     setCreateOrEdit("detail");
-    console.log("this is res", admissionCompleteList[rowIndex]);
     setStudentData({
       address: admissionCompleteList[rowIndex]?.student?.address,
       course_id: admissionCompleteList[rowIndex]?.course_id,
@@ -255,6 +315,41 @@ function Onboard() {
       status: admissionCompleteList[rowIndex]?.status,
       student_id: admissionCompleteList[rowIndex]?.student?.id,
     });
+    setAdmissionStatus(admissionCompleteList[rowIndex]?.status);
+    const initialAgentFeelist = {
+      main: {
+        admission_id: "",
+        agent_id: "",
+        amount: "",
+        status: "pending",
+      },
+      sub: {
+        admission_id: "",
+        agent_id: "",
+        amount: "",
+        status: "pending",
+      },
+      college: {
+        admission_id: "",
+        agent_id: "",
+        amount: "",
+        status: "pending",
+      },
+    };
+
+    admissionCompleteList[rowIndex]?.agent_fees?.forEach((fee) => {
+      const type = fee?.agent?.agent_type.toLowerCase();
+      if (type && initialAgentFeelist.hasOwnProperty(type)) {
+        initialAgentFeelist[type] = {
+          admission_id: admissionCompleteList[rowIndex]?.id,
+          agent_id: fee.agent_id ?? "",
+          amount: fee.amount ?? "",
+          status: fee.status ?? "pending",
+        };
+      }
+    });
+
+    setAgentFeelist(initialAgentFeelist);
   };
 
   useEffect(() => {
@@ -287,6 +382,8 @@ function Onboard() {
       [name]: value,
     }));
   };
+
+  console.log("the admission status", admissionStatus);
 
   return (
     <div>
@@ -349,7 +446,6 @@ function Onboard() {
             <Button
               variant="contained"
               style={{
-                background: "linear-gradient(to right, #14ADD6, #384295)",
                 fontSize: "14px",
                 textTransform: "inherit",
                 cursor: "pointer",
@@ -388,7 +484,7 @@ function Onboard() {
                 }}
               >
                 <h3>
-                  {createOrEdit === "detail"
+                  {createOrEdit === "detail" || createOrEdit === "edit"
                     ? "Update Admission"
                     : "Create Admission"}
                 </h3>{" "}
@@ -440,6 +536,7 @@ function Onboard() {
                         height: "40px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={admissionData?.branch_id}
                       onChange={handleAdmission}
@@ -463,6 +560,7 @@ function Onboard() {
                         height: "40px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={admissionData?.branch_id}
                       onChange={handleAdmission}
@@ -473,6 +571,42 @@ function Onboard() {
                     </select>
                   </div>
                 </div>
+                <div style={{ marginTop: "10px" }}>
+                  <FormControl disabled={createOrEdit == "detail"}>
+                    <label style={{ fontSize: "14px" }}>Admission Status</label>
+                    <RadioGroup
+                      row
+                      aria-labelledby="demo-row-radio-buttons-group-label"
+                      name="row-radio-buttons-group"
+                      value={admissionStatus}
+                      onChange={handleStatusChange}
+                    >
+                      <FormControlLabel
+                        value="pending"
+                        control={<Radio />}
+                        label="Pending"
+                        sx={{
+                          "& .MuiTypography-root": { fontSize: "14px" },
+                          "& .MuiSvgIcon-root": {
+                            fontSize: 20,
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="approved"
+                        control={<Radio />}
+                        label="Completed"
+                        sx={{
+                          "& .MuiTypography-root": { fontSize: "14px" },
+                          "& .MuiSvgIcon-root": {
+                            fontSize: 20,
+                          },
+                        }}
+                      />
+                    </RadioGroup>
+                  </FormControl>
+                </div>
+
                 {/* Admission Date Container Close */}
                 <div>
                   <h4>Student Detail</h4>
@@ -490,6 +624,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -510,6 +645,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -535,6 +671,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -552,9 +689,11 @@ function Onboard() {
                       onChange={handleStudent}
                       sx={{
                         width: "100%",
+
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -582,6 +721,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={studentData?.gender}
                       onChange={handleStudent}
@@ -604,6 +744,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={studentData?.religion}
                       onChange={handleStudent}
@@ -623,6 +764,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={studentData?.plus_two_stream}
                       onChange={handleStudent}
@@ -651,6 +793,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -672,6 +815,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -693,9 +837,11 @@ function Onboard() {
                       onChange={handleStudent}
                       sx={{
                         width: "100%",
+                        zIndex: 0,
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -716,6 +862,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -739,6 +886,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={admissionData?.institute_id}
                       onChange={handleAdmission}
@@ -758,6 +906,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={admissionData?.course_id}
                       onChange={handleAdmission}
@@ -773,9 +922,7 @@ function Onboard() {
                         ))}
                     </select>
                   </div>
-                  <div
-                    style={{ display: "flex", gap: "10px", marginTop: "10px" }}
-                  >
+                  <div style={{ display: "flex", gap: "10px" }}>
                     {Duration
                       ? Array(Duration)
                           .fill(null)
@@ -797,16 +944,21 @@ function Onboard() {
                               onChange={handleCourseDetailChange}
                               sx={{
                                 width: "100%",
+                                marginTop: "10px",
                                 "& .MuiInputBase-root": {
                                   height: "45px",
                                   borderRadius: "8px",
+                                  fontSize: "14px",
                                 },
                                 "& .MuiInputLabel-root": {
                                   top: "-5px",
                                   fontSize: "14px",
                                 },
                               }}
-                              disabled={createOrEdit == "detail"}
+                              disabled={
+                                createOrEdit == "detail" ||
+                                createOrEdit == "edit"
+                              }
                             />
                           ))
                       : ""}
@@ -835,23 +987,26 @@ function Onboard() {
                               onChange={handleCourseDetailChange}
                               sx={{
                                 width: "100%",
+                                marginBottom: "10px",
                                 "& .MuiInputBase-root": {
                                   height: "45px",
                                   borderRadius: "8px",
+                                  fontSize: "14px",
                                 },
                                 "& .MuiInputLabel-root": {
                                   top: "-5px",
                                   fontSize: "14px",
                                 },
                               }}
-                              disabled={createOrEdit == "detail"}
+                              disabled={
+                                createOrEdit == "detail" ||
+                                createOrEdit == "edit"
+                              }
                             />
                           ))
                       : ""}
                   </div>
-                  <div
-                    style={{ display: "flex", gap: "10px", marginTop: "10px" }}
-                  >
+                  <div style={{ display: "flex", gap: "10px" }}>
                     <select
                       id="my-select"
                       style={{
@@ -859,6 +1014,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={agentFeelist.main.agent_id}
                       onChange={(e) =>
@@ -870,7 +1026,7 @@ function Onboard() {
                       {agentList
                         ?.filter((main) => main?.agent_type === "Main")
                         .map((res, index) => (
-                          <option key={index} value={index + 1}>
+                          <option key={index} value={res?.id}>
                             {res?.name}
                           </option>
                         ))}
@@ -884,6 +1040,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -908,6 +1065,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={agentFeelist.sub.agent_id}
                       onChange={(e) =>
@@ -919,7 +1077,7 @@ function Onboard() {
                       {agentList
                         ?.filter((main) => main?.agent_type === "Sub")
                         .map((res, index) => (
-                          <option key={index} value={index + 1}>
+                          <option key={index} value={res?.id}>
                             {res?.name}
                           </option>
                         ))}
@@ -933,6 +1091,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -957,6 +1116,7 @@ function Onboard() {
                         height: "45px",
                         borderRadius: "8px",
                         borderColor: "lightgray",
+                        fontSize: "14px",
                       }}
                       value={agentFeelist.college.agent_id}
                       onChange={(e) =>
@@ -968,7 +1128,7 @@ function Onboard() {
                       {agentList
                         ?.filter((main) => main?.agent_type === "College")
                         .map((res, index) => (
-                          <option key={index} value={index + 1}>
+                          <option key={index} value={res?.id}>
                             {res?.name}
                           </option>
                         ))}
@@ -982,6 +1142,7 @@ function Onboard() {
                         "& .MuiInputBase-root": {
                           height: "45px",
                           borderRadius: "8px",
+                          fontSize: "14px",
                         },
                         "& .MuiInputLabel-root": {
                           top: "-5px",
@@ -1006,30 +1167,33 @@ function Onboard() {
                     alignItems: "center",
                   }}
                 >
-                  <div
-                    style={{
-                      marginRight: "10px",
-                      fontSize: "14px",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Total Amount : {totalFeeToPay}
-                  </div>
-
-                  <Button
-                    variant="outlined"
-                    onClick={() => setOpen(false)}
-                    style={{ textTransform: "inherit" }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    variant="contained"
-                    style={{ marginLeft: "10px", textTransform: "inherit" }}
-                    onClick={() => handleSubmit()}
-                  >
-                    Create
-                  </Button>
+                  {createOrEdit != "detail" && (
+                    <>
+                      <div
+                        style={{
+                          marginRight: "10px",
+                          fontSize: "14px",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        Total Amount : {totalFeeToPay}
+                      </div>
+                      <Button
+                        variant="outlined"
+                        onClick={() => setOpen(false)}
+                        style={{ textTransform: "inherit" }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="contained"
+                        style={{ marginLeft: "10px", textTransform: "inherit" }}
+                        onClick={() => handleSubmit()}
+                      >
+                        {createOrEdit === "edit" ? "Update" : "Create"}{" "}
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

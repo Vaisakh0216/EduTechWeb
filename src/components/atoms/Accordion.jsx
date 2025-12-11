@@ -18,7 +18,7 @@ const CustomAccordion = ({ mainMenus, subMenus }) => {
   };
 
   const nestedListStyle = {
-    paddingLeft: "20px",
+    paddingLeft: "10px",
     marginTop: "20px",
   };
 
@@ -42,44 +42,12 @@ const CustomAccordion = ({ mainMenus, subMenus }) => {
             <div
               style={listItemStyle}
               onClick={() => {
-                navigate(`/${menus}`);
+                navigate(`/${menus == "Fee Tracking" ? "Payment" : menus}`);
               }}
             >
               {menus}
             </div>
           ))}
-          {/* <div
-            style={listItemStyle}
-            onClick={() => {
-              navigate("/Admission");
-            }}
-          >
-            Admission
-          </div>
-          <div
-            style={listItemStyle}
-            onClick={() => {
-              navigate("/College");
-            }}
-          >
-            College
-          </div>
-          <div
-            style={listItemStyle}
-            onClick={() => {
-              navigate("/Course");
-            }}
-          >
-            Course
-          </div>
-          <div
-            style={listItemStyle}
-            onClick={() => {
-              navigate("/Agent");
-            }}
-          >
-            Agent
-          </div> */}
           <div style={listItemStyle} onClick={() => handleToggle(1)}></div>
         </div>
       )}
